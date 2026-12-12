@@ -1,0 +1,56 @@
+name: hermes-recursive-learner
+version: 0.1.0
+description: "Self-recursive learning loop for Hermes — Propose→Probe→Compose after every task with real execution scoring"
+author: agent
+license: MIT
+homepage: https://github.com/USER/hermes-recursive-learner
+tags: [learning, self-improvement, recursion, automation]
+requires_hermes: ">=0.22.0"
+pip_dependencies:
+  - "pyyaml>=6.0"
+provides_tools:
+  - rl_status
+  - rl_lessons
+  - rl_improve
+provides_hooks:
+  - pre_llm_call
+  - post_tool_call
+  - on_session_end
+  - on_session_finalize
+config_schema:
+  enabled:
+    type: bool
+    default: true
+    label: Enable recursive learner
+    description: "When off, hooks are no-ops and tools return disabled status"
+  max_variants:
+    type: int
+    default: 3
+    label: Max variants per task
+    description: "How many approach variants to propose and probe per task"
+  runner_mode:
+    type: str
+    choices: [signal, judge]
+    default: signal
+    label: Scoring backend
+    description: "signal = deterministic trace scoring (free); judge = LLM judge re-execution (costs tokens)"
+  max_turns:
+    type: int
+    default: 12
+    label: Max turns for judge runner
+    description: "Hard cap on tool loops when judge mode re-runs a task"
+  judge_model:
+    type: str
+    default: ""
+    label: Model for judge mode
+    description: "Provider/model string for LLM judge (e.g. anthropic/claude-sonnet-4). Empty = auto"
+  toolsets:
+    type: str
+    default: "terminal,browser,web_search,code"
+    label: Toolsets for re-execution
+    description: "Comma-separated toolsets available during judge-mode re-runs"
+  persist_lessons:
+    type: bool
+    default: true
+    label: Persist lessons across restarts
+    description: "Store lessons in plugin storage (SQLite) so they survive Hermes restart"
